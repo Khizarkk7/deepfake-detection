@@ -1,0 +1,38 @@
+# Runtime dependencies (pinned for reproducibility).
+# torch 2.2.x / numpy 1.26 are required by facenet-pytorch 2.6.0.
+
+# Deep learning
+torch==2.2.2
+torchvision==0.17.2
+timm==1.0.9
+
+# Face detection + landmarks
+facenet-pytorch==2.6.0
+mediapipe==0.10.14
+
+# Video / images
+opencv-python==4.10.0.84
+pillow==10.2.0
+decord==0.6.0; sys_platform == "linux"   # no macOS-arm64 wheel; OpenCV fallback is used locally
+
+# Signal processing + numerics
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.3
+
+# Explainability
+grad-cam==1.5.4
+
+# Evaluation + plots
+scikit-learn==1.5.2
+matplotlib==3.9.2
+
+# Experiment tracking
+tensorboard==2.17.1
+
+# Config + utilities
+pyyaml==6.0.2
+tqdm==4.66.5
+
+# Demo UI
+streamlit==1.39.0

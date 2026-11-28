@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Data and weights (shared via Kaggle / Drive, never committed)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.ckpt
+
+# Experiment logs
+runs/
+wandb/
+
+# Large media
+*.mp4
+*.avi
+*.mov
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
