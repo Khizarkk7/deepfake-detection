@@ -1,0 +1,94 @@
+# Central configuration. Code must read values from here instead of hard-coding them.
+# Override per run with another YAML (load_config(..., override_path=...)) or dotted
+# CLI overrides such as  train.epochs=3  data.image_dataset.subset_size=5000
+
+project:
+  name: deepfake-detection
+  seed: 42
+
+paths:                         # relative to the project root
+  data_raw: data/raw
+  data_processed: data/processed
+  crops_dir: data/processed/crops
+  splits_dir: data/processed/splits
+  models_dir: models
+  reports_dir: reports
+  figures_dir: reports/figures
+  runs_dir: runs               # TensorBoard logs
+
+data:
+  image_dataset:               # Kaggle: "140k Real and Fake Faces"
+    dir: data/raw/140k-real-and-fake-faces
+    subset_size: 20000         # balanced real/fake subset used in the sprint
+  video_dataset:               # Kaggle: DFDC train_sample_videos
+    dir: data/raw/dfdc_train_sample_videos
+    metadata_file: metadata.json
+  frame_step: 10               # keep 1 frame out of every N
+  max_frames_per_video: 32
+  image_size: 224
+  face_margin: 0.20            # padding around detected face box (fraction of box size)
+  min_face_size: 40            # MTCNN minimum face size in pixels
+  split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+    group_by: video            # never split by frame (prevents identity leakage)
+
+augment:
+  hflip_p: 0.5
+  blur_p: 0.3
+  blur_kernel: [3, 7]
+  low_brightness_p: 0.3
+  brightness_factor: [0.4, 0.8]
+  jpeg_p: 0.3
+  jpeg_quality: [30, 90]
+
+model:
+  backbone: efficientnet_b0
+  pretrained: true
+  dropout: 0.3
+  num_outputs: 1               # single logit -> P(fake) via sigmoid
+  weights_file: image_model.pt
+
+train:
+  epochs: 5
+  batch_size: 64
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  num_workers: 4
+  amp: true
+  early_stopping_patience: 2
+  monitor: val_auc
+
+decision:                      # tuned later on the validation set
+  fake_threshold: 0.70         # P(fake) >= this -> FAKE
+  real_threshold: 0.30         # P(fake) <= this -> REAL
+  min_quality: 0.40            # quality score below this -> UNCERTAIN
+
+quality:
+  blur_var_good: 150.0         # Laplacian variance at/above which sharpness scores 1.0
+  brightness_range: [50, 210]  # mean gray level considered well exposed
+  min_face_px: 80              # face side length at/above which size scores 1.0
+  weights:
+    blur: 0.4
+    brightness: 0.3
+    face_size: 0.3
+
+physio:
+  blink:
+    ear_threshold: 0.21        # Eye Aspect Ratio below this = eye closed
+    min_consec_frames: 2
+  rppg:
+    method: POS
+    low_hz: 0.7                # 42 BPM
+    high_hz: 4.0               # 240 BPM
+    window_sec: 1.6
+    filter_order: 3
+
+inference:
+  device: auto                 # auto -> cuda > mps > cpu
+  video_frame_step: 10
+  max_video_seconds: 60
+
+logging:
+  level: INFO
