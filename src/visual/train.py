@@ -74,6 +74,13 @@ def predict_probs(
     return np.concatenate(ys).astype(int), np.concatenate(ps)
 
 
+def make_grad_scaler(enabled: bool):
+    """``torch.amp.GradScaler`` on torch >= 2.3 (Kaggle), ``torch.cuda.amp`` on older torch."""
+    if hasattr(torch.amp, "GradScaler"):
+        return torch.amp.GradScaler("cuda", enabled=enabled)
+    return torch.cuda.amp.GradScaler(enabled=enabled)
+
+
 @dataclass
 class TrainResult:
     best_path: Path
@@ -111,7 +118,7 @@ def train(cfg, data: str, device: torch.device, run_name: str | None = None) -> 
     )
     criterion = nn.BCEWithLogitsLoss()
     use_amp = bool(tr.amp) and device.type == "cuda"
-    scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
+    scaler = make_grad_scaler(use_amp)
 
     run_name = run_name or f"{cfg.model.backbone}_{data}_{time.strftime('%Y%m%d-%H%M%S')}"
     writer = SummaryWriter(str(resolve_path(cfg.paths.runs_dir) / run_name))
