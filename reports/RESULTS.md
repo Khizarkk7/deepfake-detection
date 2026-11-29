@@ -64,3 +64,21 @@ Figure: `figures/pulse_real_vs_fake.png`.
 these 10 s, heavily compressed 1080p clips no pulse estimate reaches SNR ≥ 0 dB, so the app labels
 BPM as "not reliable". Physiological signals are therefore shown as supporting evidence and do not yet
 change the verdict; fusing them with the visual score is planned after the 40% milestone.
+
+## Manual tests on images outside the datasets
+
+| Input | Truth | Result | P(fake) | Quality |
+|---|---|---|---|---|
+| Own front-facing portrait photo (not published) | REAL | **REAL** ✅ | 0.0001 | 1.00 |
+| `AI_Face_Generator_Sample_2.webp`, 520×520, likely a diffusion-model face | FAKE | **REAL** ❌ | 0.000003 | 1.00 |
+
+To rule out preprocessing, the missed fake was also scored after resizing it to 256 px (the 140k image
+size), after re-saving it as JPEG (q90), and without the face crop. P(fake) stayed at 0.0000 every
+time. The miss comes from the model, not from the input pipeline.
+
+**Limitation: cross-generator generalisation.** The detector learned the artefacts of the generators
+it was trained on: StyleGAN faces (140k) and DFDC face swaps. A face from an unseen generator family
+(diffusion) shows none of those artefacts and is confidently scored REAL. This is a known open problem
+in deepfake detection. High accuracy on in-distribution test sets (AUC 0.996) does not carry over to
+new generators. The fix (more diverse training data, a held-out "unseen generator" benchmark, and a
+frequency-domain cue) is planned for the next phase.
