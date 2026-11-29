@@ -38,3 +38,6 @@ wandb/
 .DS_Store
 .vscode/
 .idea/
+
+# Local demo / sample media
+data/samples/
