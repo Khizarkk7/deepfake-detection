@@ -32,7 +32,8 @@
       "snr_db": -6.228078473619725,
       "fps": 29.97,
       "valid": true,
-      "reason": "ok"
+      "reliable": false,
+      "reason": "weak signal (SNR -6.2 dB < 0 dB): BPM not reliable"
     }
   },
   "FAKE": {
@@ -64,7 +65,8 @@
       "snr_db": -4.935655354051035,
       "fps": 29.97,
       "valid": true,
-      "reason": "ok"
+      "reliable": false,
+      "reason": "weak signal (SNR -4.9 dB < 0 dB): BPM not reliable"
     }
   }
 }

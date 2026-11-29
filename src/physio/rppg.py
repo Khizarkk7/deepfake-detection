@@ -32,6 +32,7 @@ class PulseResult:
     freqs_bpm: list[float] = field(default_factory=list)  # spectrum x-axis (in-band)
     power: list[float] = field(default_factory=list)  # normalized spectrum
     valid: bool = False
+    reliable: bool = False  # valid AND SNR >= min_snr_db: a clear heartbeat peak
     reason: str = ""
 
     def summary(self) -> dict:
@@ -155,7 +156,14 @@ def pulse_from_trace(rgb: np.ndarray, fps: float, rppg_cfg) -> PulseResult:
         power.tolist(),
     )
     result.valid = not np.isnan(bpm)
-    result.reason = "ok" if result.valid else "no spectral peak"
+    min_snr = float(rppg_cfg.get("min_snr_db", 0.0))
+    result.reliable = result.valid and snr >= min_snr
+    if not result.valid:
+        result.reason = "no spectral peak"
+    elif not result.reliable:
+        result.reason = f"weak signal (SNR {snr:.1f} dB < {min_snr:.0f} dB): BPM not reliable"
+    else:
+        result.reason = "ok"
     return result
 
 

@@ -78,7 +78,14 @@ def test_rppg_recovers_bpm(method, bpm):
     r = pulse_from_trace(trace, 30, {**RPPG, "method": method})
     assert r.valid
     assert r.bpm == pytest.approx(bpm, abs=3)
-    assert r.snr_db > 0
+    assert r.snr_db > 0 and r.reliable and r.reason == "ok"
+
+
+def test_rppg_noise_is_flagged_unreliable():
+    rng = np.random.default_rng(1)
+    trace = 120 + rng.normal(0, 1.0, (600, 3))  # no pulse at all
+    r = pulse_from_trace(trace, 30, RPPG)
+    assert not r.reliable and ("not reliable" in r.reason or not r.valid)
 
 
 def test_rppg_rejects_short_clip():

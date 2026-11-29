@@ -60,7 +60,9 @@ def main() -> None:
             Image.fromarray(res.face_crop).save(out_dir / "face.png")
 
     result = res.to_dict()
-    (out_dir / "result.json").write_text(json.dumps(result, indent=2, default=float))
+    (out_dir / "result.json").write_text(
+        json.dumps(result, indent=2, default=float), encoding="utf-8"
+    )
     d = result["decision"]
     log.info(
         "%s -> %s (confidence %.0f%%) | %s",

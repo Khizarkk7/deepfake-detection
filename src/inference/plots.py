@@ -62,7 +62,10 @@ def plot_pulse(pulse, title: str = "rPPG pulse") -> Figure:
     a1.set(xlabel="time (s)", ylabel="amplitude", title=title)
     a2.plot(pulse.freqs_bpm, pulse.power, color=NEUTRAL)
     a2.axvline(pulse.bpm, color=FAKE_COLOR, ls="--", lw=1)
-    a2.set(xlabel="BPM", ylabel="power", title=f"{pulse.bpm:.0f} BPM, SNR {pulse.snr_db:.1f} dB")
+    flag = "" if getattr(pulse, "reliable", True) else " (not reliable)"
+    a2.set(
+        xlabel="BPM", ylabel="power", title=f"{pulse.bpm:.0f} BPM, SNR {pulse.snr_db:.1f} dB{flag}"
+    )
     fig.tight_layout()
     return fig
 
@@ -86,7 +89,8 @@ def plot_pulse_comparison(pulses: dict, title: str = "rPPG: real vs fake") -> Fi
         a1.set(ylabel=name, xlabel="time (s)")
         a2.plot(p.freqs_bpm, p.power, color=color)
         a2.axvline(p.bpm, color="k", ls="--", lw=1)
-        a2.set(xlabel="BPM", title=f"{p.bpm:.0f} BPM | SNR {p.snr_db:.1f} dB")
+        flag = "" if getattr(p, "reliable", True) else " (not reliable)"
+        a2.set(xlabel="BPM", title=f"{p.bpm:.0f} BPM | SNR {p.snr_db:.1f} dB{flag}")
     fig.suptitle(title)
     fig.tight_layout()
     return fig
