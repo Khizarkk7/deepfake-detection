@@ -84,7 +84,7 @@ def main() -> None:
     }
     out = resolve_path(cfg.paths.reports_dir) / f"thresholds_{args.data}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2))
+    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     log.info("current   %s", result["current"])
     log.info("suggested %s", result["suggested"])
     log.info("written to %s - copy the values into configs/default.yaml if you agree", out)

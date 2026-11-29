@@ -91,6 +91,7 @@ physio:
     window_sec: 1.6
     filter_order: 3
     min_seconds: 5.0           # shorter clips give no pulse estimate
+    min_snr_db: 0.0            # below this the BPM is shown as "not reliable"
 
 inference:
   device: auto                 # auto -> cuda > mps > cpu

@@ -41,7 +41,8 @@ def main() -> None:
     out = fig_dir / f"{args.name}.png"
     fig.savefig(out, dpi=150)
     (fig_dir / f"{args.name}.json").write_text(
-        json.dumps({k: v.summary() for k, v in results.items()}, indent=2, default=float)
+        json.dumps({k: v.summary() for k, v in results.items()}, indent=2, default=float),
+        encoding="utf-8",
     )
     log.info("saved %s", out)
 
