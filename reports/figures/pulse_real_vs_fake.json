@@ -1,0 +1,70 @@
+{
+  "REAL": {
+    "face_ratio": 1.0,
+    "fps": 29.97,
+    "n_frames": 300,
+    "blink": {
+      "blink_frames": [
+        [
+          72,
+          83
+        ],
+        [
+          93,
+          110
+        ],
+        [
+          115,
+          121
+        ],
+        [
+          242,
+          243
+        ]
+      ],
+      "blink_count": 4,
+      "blinks_per_min": 23.976000000000003,
+      "mean_blink_ms": 325.3253253253253,
+      "duration_sec": 10.01001001001001
+    },
+    "pulse": {
+      "bpm": 121.60678710937498,
+      "snr_db": -6.228078473619725,
+      "fps": 29.97,
+      "valid": true,
+      "reason": "ok"
+    }
+  },
+  "FAKE": {
+    "face_ratio": 1.0,
+    "fps": 29.97,
+    "n_frames": 300,
+    "blink": {
+      "blink_frames": [
+        [
+          71,
+          83
+        ],
+        [
+          86,
+          107
+        ],
+        [
+          242,
+          246
+        ]
+      ],
+      "blink_count": 3,
+      "blinks_per_min": 17.982000000000003,
+      "mean_blink_ms": 444.8893337782227,
+      "duration_sec": 10.01001001001001
+    },
+    "pulse": {
+      "bpm": 48.730517578124996,
+      "snr_db": -4.935655354051035,
+      "fps": 29.97,
+      "valid": true,
+      "reason": "ok"
+    }
+  }
+}

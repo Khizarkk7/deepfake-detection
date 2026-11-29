@@ -77,7 +77,8 @@ quality:
     face_size: 0.3
 
 physio:
-  resize_width: 640            # frames are downscaled to this width before landmarking
+  resize_width: 1280           # frames are downscaled to this width before landmarking
+  detector_margin: 0.6         # crop = face box widened by this on each side, then Face Mesh
   max_seconds: 60
   min_face_frames_ratio: 0.5   # need landmarks on at least this share of frames
   blink:

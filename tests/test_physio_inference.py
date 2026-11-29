@@ -197,3 +197,34 @@ def test_plots_build():
     plot_pulse(good)
     plot_pulse(bad)
     plot_pulse_comparison({"REAL": good, "FAKE": bad})
+
+
+# ---------------------------------------------------------------- landmark crop mapping
+class _Obj:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def test_facemesh_tracker_crops_small_face_and_maps_back():
+    """A small face in a big frame: detector box -> crop -> mesh -> full-frame coordinates."""
+    from src.physio.landmarks import FaceMeshTracker
+
+    tracker = FaceMeshTracker(margin=0.5)
+    frame = np.zeros((1080, 1920, 3), np.uint8)
+    seen = {}
+    box = _Obj(xmin=1000 / 1920, ymin=300 / 1080, width=100 / 1920, height=100 / 1080)
+    det = _Obj(score=[0.9], location_data=_Obj(relative_bounding_box=box))
+    tracker._detector = _Obj(process=lambda img: _Obj(detections=[det]), close=lambda: None)
+
+    def mesh(crop):
+        seen["shape"] = crop.shape
+        pts = [_Obj(x=0.5, y=0.5)] * 478  # crop centre
+        return _Obj(multi_face_landmarks=[_Obj(landmark=pts)])
+
+    tracker._mesh = _Obj(process=mesh, close=lambda: None)
+    pts = tracker.landmarks(frame)
+    assert seen["shape"][:2] == pytest.approx((200, 200), abs=1)  # 100 px * (1 + 2*0.5)
+    assert pts.shape == (478, 2)
+    assert pts[0] == pytest.approx([1050, 350], abs=1)  # face centre in full-frame pixels
+    tracker.landmarks(frame)  # second frame reuses previous landmarks instead of the detector
+    tracker.close()
