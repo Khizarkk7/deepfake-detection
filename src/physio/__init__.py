@@ -31,7 +31,10 @@ class PhysioResult:
 def analyze_physio(video_path: str | Path, physio_cfg) -> PhysioResult:
     """Track landmarks on every frame, then compute blink and pulse features."""
     track: LandmarkTrack = track_video(
-        video_path, physio_cfg["resize_width"], physio_cfg["max_seconds"]
+        video_path,
+        physio_cfg["resize_width"],
+        physio_cfg["max_seconds"],
+        margin=physio_cfg.get("detector_margin", 0.6),
     )
     b = physio_cfg["blink"]
     blink = analyze_blinks(track.points, track.fps, b["ear_threshold"], b["min_consec_frames"])
