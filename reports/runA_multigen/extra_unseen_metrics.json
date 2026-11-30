@@ -1,0 +1,21 @@
+{
+  "accuracy": 0.560962962962963,
+  "precision": 0.7578999751181886,
+  "recall": 0.38075,
+  "f1": 0.5068641317913304,
+  "auc": 0.6445866250000001,
+  "eer": 0.4017556818181818,
+  "confusion_matrix": [
+    [
+      4527,
+      973
+    ],
+    [
+      4954,
+      3046
+    ]
+  ],
+  "n_samples": 13500,
+  "n_fake": 8000,
+  "weights": "/kaggle/working/models/image_model.pt"
+}

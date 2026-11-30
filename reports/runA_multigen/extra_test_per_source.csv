@@ -1,0 +1,9 @@
+source,truth,n,mean_p_fake,acc@0.5,decided_fake,decided_real,uncertain
+faceswap,FAKE,900,0.9775,0.9822,0.9744,0.0133,0.0122
+gfw_dalle,FAKE,102,0.7011,0.7157,0.6176,0.1961,0.1863
+gfw_midjourney,FAKE,953,0.9883,0.9948,0.9864,0.0031,0.0105
+gfw_real,REAL,3750,0.0214,0.9869,0.0088,0.9792,0.012
+gfw_stable_diffusion,FAKE,1208,0.9552,0.9669,0.9454,0.0207,0.0339
+sd14,FAKE,367,0.9903,0.9918,0.9918,0.0054,0.0027
+sd_faces_p08,FAKE,155,0.9984,1.0,1.0,0.0,0.0
+sfhq,FAKE,900,0.9563,0.9656,0.9489,0.0244,0.0267

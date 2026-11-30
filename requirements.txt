@@ -5,6 +5,7 @@
 torch==2.2.2
 torchvision==0.17.2
 timm==1.0.9
+huggingface_hub==0.26.2     # timm 1.0.9 needs the 0.x API (pretrained weight download)
 
 # Face detection + landmarks
 facenet-pytorch==2.6.0

@@ -18,7 +18,9 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("--config-override", default=None)
-    parser.add_argument("--data", choices=["image", "video", "both"], default="image")
+    parser.add_argument(
+        "--data", choices=["image", "video", "both", "extra", "all"], default="image"
+    )
     parser.add_argument("--run-name", default=None, help="TensorBoard run folder name")
     parser.add_argument("overrides", nargs="*")
     args = parser.parse_args()

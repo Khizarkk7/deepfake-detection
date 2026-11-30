@@ -18,11 +18,21 @@ from src.data.datasets import FaceImageDataset, make_balanced_sampler
 from src.utils import compute_metrics, get_logger, resolve_path
 from src.visual.model import build_model, save_checkpoint
 
-DATA_PREFIXES = {"image": ["image"], "video": ["videocrops"], "both": ["image", "videocrops"]}
+DATA_PREFIXES = {
+    "image": ["image"],
+    "video": ["videocrops"],
+    "both": ["image", "videocrops"],
+    "extra": ["extracrops"],
+    "all": ["image", "videocrops", "extracrops"],
+}
+SOURCE_NAMES = {"image": "140k_stylegan", "videocrops": "dfdc"}
 
 
 def load_split_table(splits_dir: str | Path, data: str, split: str) -> pd.DataFrame:
-    """Concatenate the split CSVs for ``data`` in {"image", "video", "both"}."""
+    """Concatenate the split CSVs for ``data`` (see ``DATA_PREFIXES``).
+
+    Returns columns path, label, group, source (generator / dataset name, for per-source metrics).
+    """
     if data not in DATA_PREFIXES:
         raise ValueError(f"data must be one of {list(DATA_PREFIXES)}, got '{data}'")
     tables = []
@@ -30,7 +40,10 @@ def load_split_table(splits_dir: str | Path, data: str, split: str) -> pd.DataFr
         p = Path(splits_dir) / f"{prefix}_{split}.csv"
         if not p.exists():
             raise FileNotFoundError(f"{p} not found - run scripts/make_splits.py first")
-        tables.append(pd.read_csv(p)[["path", "label", "group"]])
+        t = pd.read_csv(p)
+        if "source" not in t.columns:
+            t["source"] = SOURCE_NAMES.get(prefix, prefix)
+        tables.append(t[["path", "label", "group", "source"]])
     return pd.concat(tables, ignore_index=True)
 
 

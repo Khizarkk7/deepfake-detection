@@ -1,0 +1,15 @@
+{
+  "data": "all",
+  "current": {
+    "real_threshold": 0.3,
+    "fake_threshold": 0.7,
+    "coverage": 0.9761432926829269,
+    "accuracy_when_decided": 0.981884906691653
+  },
+  "suggested": {
+    "real_threshold": 0.45,
+    "fake_threshold": 0.55,
+    "coverage": 0.9939024390243902,
+    "accuracy_when_decided": 0.9751533742331289
+  }
+}
