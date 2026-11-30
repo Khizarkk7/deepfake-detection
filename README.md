@@ -12,20 +12,22 @@ Team: Khadija (23-CSE-35), Sabahat (23-CSE-18) — DUET Computer Systems Enginee
 |---|---|---|
 | 1. Setup and data access | 0–5% | ✅ repo, config, Kaggle datasets |
 | 2. Data pipeline | 5–12% | ✅ frames, MTCNN face crops, grouped splits, augmentation |
-| 3. Image detector | 12–22% | ✅ EfficientNet-B0, image test AUC 0.996 |
+| 3. Image detector | 12–22% | ✅ EfficientNet-B0, all-test AUC 0.995 incl. modern generators |
 | 4. Explainability + confidence | 22–27% | ✅ Grad-CAM, quality score, REAL/FAKE/UNCERTAIN rule |
-| 5. Video baseline + physio prototype | 27–37% | ✅ DFDC video AUC 0.995, blink (EAR), rPPG (POS) |
+| 5. Video baseline + physio prototype | 27–37% | ✅ DFDC video AUC 0.992, blink (EAR), rPPG (POS) |
 | 6. Demo app + 40% report | 37–40% | ✅ Streamlit app, [results](reports/RESULTS.md) |
 
-## Results (run 2, deployed model)
+## Results (Run A, deployed model)
 
 | Test set | Accuracy | F1 | AUC | EER |
 |---|---|---|---|---|
-| 140k real/fake faces (3,000 images) | 0.971 | 0.971 | 0.996 | 0.029 |
-| DFDC frames (1,751) | 0.942 | 0.960 | 0.982 | 0.060 |
-| DFDC videos (62) | 0.968 | 0.978 | 0.995 | 0.053 |
+| 140k real/fake faces (3,000 images) | 0.959 | 0.959 | 0.995 | 0.033 |
+| DFDC frames (1,751) | 0.945 | 0.962 | 0.983 | 0.051 |
+| DFDC videos (62) | 0.968 | 0.978 | 0.992 | 0.011 |
+| Modern generators: Midjourney, SD, DALL·E, SFHQ, face swap (8,335) | 0.979 | 0.981 | 0.998 | 0.020 |
+| All test sets (13,086) | 0.970 | 0.973 | 0.995 | 0.030 |
 
-Details, threshold analysis and limitations: [reports/RESULTS.md](reports/RESULTS.md).
+Unseen generator (StyleGAN3, never trained on): 61% of fakes caught. Details, threshold analysis and limitations: [reports/RESULTS.md](reports/RESULTS.md).
 
 ## How it works
 
