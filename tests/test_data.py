@@ -144,3 +144,70 @@ def test_dataset_and_balanced_sampler(tmp_path):
     assert len(drawn) == 4 and all(0 <= i < 4 for i in drawn)
     w = torch.as_tensor(sampler.weights)
     assert w[0] == pytest.approx(3 * w[1])  # the lone REAL is weighted 3x
+
+
+def test_robust_augmentations_keep_shape_and_change_pixels():
+    from PIL import Image
+
+    from src.data.augment import RandomCompression, RandomDownscale
+
+    rng = np.random.default_rng(0)
+    img = Image.fromarray(rng.integers(0, 255, (128, 128, 3), dtype=np.uint8))
+    for aug in (RandomDownscale(1.0, [0.3, 0.5]), RandomCompression(1.0, [30, 40], webp_share=1.0)):
+        out = aug(img)
+        assert out.size == img.size and out.mode == "RGB"
+        assert not np.array_equal(np.asarray(out), np.asarray(img))
+    assert RandomDownscale(0.0, [0.3, 0.5])(img) is img  # p=0 -> untouched
+
+
+def test_train_transform_with_all_augmentations_on():
+    cfg = load_config(
+        overrides=[
+            "augment.downscale_p=1.0",
+            "augment.webp_share=0.5",
+            "augment.crop_p=0.5",
+            "augment.color_jitter_p=0.5",
+        ]
+    )
+    from PIL import Image
+
+    tf = build_train_transform(224, cfg.augment)
+    x = tf(Image.fromarray(np.zeros((300, 260, 3), np.uint8)))
+    assert tuple(x.shape) == (3, 224, 224)
+
+
+def test_folder_sources_split(tmp_path):
+    from src.data.splits import folder_sources_split
+
+    def make(folder, n):
+        (tmp_path / folder).mkdir(parents=True)
+        for i in range(n):
+            Image.fromarray(np.zeros((8, 8, 3), np.uint8)).save(
+                tmp_path / folder / f"{folder.replace('/', '_')}{i}.png"
+            )
+
+    make("mj", 40)
+    make("real", 60)
+    make("real/Invalids", 5)
+    make("sdxl", 10)
+    sources = [
+        {"name": "mj", "dir": str(tmp_path / "mj"), "label": 1, "family": "diffusion"},
+        {
+            "name": "real",
+            "dir": str(tmp_path / "real"),
+            "label": 0,
+            "max": 40,
+            "exclude": ["/Invalids/"],
+        },
+        {"name": "sdxl", "dir": str(tmp_path / "sdxl"), "label": 1, "role": "unseen"},
+    ]
+    s = folder_sources_split(sources, {"train": 0.7, "val": 0.15, "test": 0.15}, seed=0)
+    assert len(s["unseen"]) == 10 and set(s["unseen"].source) == {"sdxl"}
+    trainable = pd.concat([s["train"], s["val"], s["test"]])
+    assert len(trainable) == 80  # 40 mj + 40 of 60 real; Invalids excluded
+    assert not trainable.path.str.contains("Invalids").any()
+    assert len(s["train"]) == 56 and set(s["train"].source) == {"mj", "real"}
+    for a, b in (("train", "val"), ("train", "test"), ("val", "test")):
+        assert not set(s[a].group) & set(s[b].group)  # no leakage between splits
+    with pytest.raises(ValueError):
+        folder_sources_split([{**sources[0], "role": "bogus"}], {"train": 1.0}, 0)

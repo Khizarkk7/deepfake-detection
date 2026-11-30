@@ -1,0 +1,8 @@
+source,truth,n,mean_p_fake,acc@0.5,decided_fake,decided_real,uncertain
+unseen_midjourney_hf,FAKE,1250,0.1465,0.1072,0.0656,0.8272,0.1072
+unseen_progan,FAKE,1250,0.2484,0.216,0.1576,0.7032,0.1392
+unseen_real_ffhq_hf,REAL,2500,0.2068,0.8248,0.1272,0.7484,0.1244
+unseen_real_tk,REAL,3000,0.2086,0.8217,0.131,0.7557,0.1133
+unseen_sdxl,FAKE,1250,0.1814,0.1456,0.0968,0.7912,0.112
+unseen_stylegan3_hf,FAKE,1250,0.3082,0.2944,0.228,0.6456,0.1264
+unseen_stylegan3_tk,FAKE,3000,0.6779,0.6973,0.6133,0.2333,0.1533

@@ -42,8 +42,14 @@ augment:
   blur_kernel: [3, 7]
   low_brightness_p: 0.3
   brightness_factor: [0.4, 0.8]
-  jpeg_p: 0.3
+  jpeg_p: 0.3                  # JPEG / WebP re-encoding
   jpeg_quality: [30, 90]
+  webp_share: 0.0              # share of re-encodings done as WebP instead of JPEG
+  downscale_p: 0.0             # shrink + upscale back (screenshots, re-uploads)
+  downscale_range: [0.3, 0.9]
+  crop_p: 0.0                  # framing jitter: tighter/looser face crops
+  crop_scale: [0.7, 1.0]
+  color_jitter_p: 0.0
 
 model:
   backbone: efficientnet_b0

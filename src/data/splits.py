@@ -7,6 +7,7 @@ Every split table has the columns ``path`` (absolute file path), ``label`` and `
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -114,3 +115,69 @@ def save_splits(splits: dict[str, pd.DataFrame], out_dir: str | Path, prefix: st
         frame.to_csv(p, index=False)
         paths.append(p)
     return paths
+
+
+# ---------------------------------------------------------------- folder datasets
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
+
+
+def list_images(folder: str | Path) -> list[str]:
+    """All image files under ``folder`` (recursive), sorted for reproducibility."""
+    out = []
+    for dirpath, _, files in os.walk(folder):
+        out.extend(os.path.join(dirpath, f) for f in files if f.lower().endswith(IMAGE_EXT))
+    return sorted(out)
+
+
+def folder_source_table(source, seed: int) -> pd.DataFrame:
+    """Rows (path, label, group, source, family) for one configured folder source.
+
+    ``source`` keys: name, dir, label (0 real / 1 fake), family, role ("train" or "unseen"),
+    optional max (random subsample size), optional exclude (list of path substrings to skip).
+    """
+    paths = list_images(source["dir"])
+    for pattern in source.get("exclude") or []:
+        paths = [p for p in paths if pattern not in p]
+    if not paths:
+        raise FileNotFoundError(f"No images for source '{source['name']}' under {source['dir']}")
+    df = pd.DataFrame({"path": paths})
+    n_max = source.get("max")
+    if n_max and len(df) > int(n_max):
+        df = df.sample(n=int(n_max), random_state=seed)
+    df["label"] = int(source["label"])
+    # No identity metadata: every image is its own group, prefixed by source to stay unique.
+    df["group"] = source["name"] + "/" + df["path"].map(lambda p: Path(p).stem)
+    df["source"] = source["name"]
+    df["family"] = source.get("family", "unknown")
+    return df.reset_index(drop=True)
+
+
+def folder_sources_split(
+    sources, fractions: dict[str, float], seed: int
+) -> dict[str, pd.DataFrame]:
+    """Split every ``role: train`` source 70/15/15 (by ``fractions``) and collect every
+    ``role: unseen`` source into a separate ``unseen`` table that is never trained on.
+
+    Splitting per source keeps each generator's share equal in train, val and test.
+    """
+    parts: dict[str, list[pd.DataFrame]] = {"train": [], "val": [], "test": [], "unseen": []}
+    for src in sources:
+        table = folder_source_table(src, seed)
+        role = src.get("role", "train")
+        if role == "unseen":
+            parts["unseen"].append(table)
+        elif role == "train":
+            for name, part in group_split(table, fractions, seed).items():
+                parts[name].append(part)
+        else:
+            raise ValueError(f"source '{src['name']}': role must be 'train' or 'unseen'")
+    return {
+        k: (
+            pd.concat(v, ignore_index=True)
+            .sample(frac=1.0, random_state=seed)
+            .reset_index(drop=True)
+            if v
+            else pd.DataFrame(columns=["path", "label", "group", "source", "family"])
+        )
+        for k, v in parts.items()
+    }

@@ -51,7 +51,9 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("--config-override", default=None)
-    parser.add_argument("--data", choices=["image", "video", "both"], default="image")
+    parser.add_argument(
+        "--data", choices=["image", "video", "both", "extra", "all"], default="image"
+    )
     parser.add_argument("--max-false-alarm", type=float, default=0.05)
     parser.add_argument("--max-miss", type=float, default=0.05)
     parser.add_argument("overrides", nargs="*")
